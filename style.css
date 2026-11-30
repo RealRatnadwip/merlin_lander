@@ -577,6 +577,15 @@ body.cursor-hover .cursor-ring {
   animation: subtlePulse 2s infinite ease-in-out;
 }
 
+@keyframes subtlePulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 .network-statement {
   display: flex;
   flex-direction: column;
@@ -1355,35 +1364,6 @@ body.cursor-hover .cursor-ring {
 
   .card-body {
     padding: 0.9rem 1rem;
-  }
-}
-
-/* ── Accessibility & Reduced Motion ──────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .reveal-item,
-  .sep {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .falcon-visual-wrap {
-    opacity: 0.72 !important;
-    transition: none !important;
-  }
-
-  .ambient-orb {
-    animation: none !important;
-  }
-
-  .pulse-node .halo {
-    animation: none !important;
   }
 }
 
