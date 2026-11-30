@@ -1,6 +1,6 @@
 /**
  * MERLIN — A Falacy Labs Product
- * Multi-node Edge Runtime for Language-model Inference Networks
+ * Multi-node Edge Runtime for Large language-model Inference Network
  * Vanilla JavaScript // Interactions, Canvas Network Simulation & Observables
  */
 
@@ -144,7 +144,7 @@
     requestAnimationFrame(updateFalconTilt);
   }
 
-  /* ── 4. Decentralized Edge Network Canvas Simulation ───────────────────── */
+  /* ── 4. Distributed Edge Network Canvas Simulation ─────────────────────── */
   const canvas = document.getElementById('networkCanvas');
   const canvasWrap = document.getElementById('canvasContainer');
 
