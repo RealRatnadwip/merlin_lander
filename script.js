@@ -1,15 +1,14 @@
 /**
  * MERLIN — A Falacy Labs Product
- * Multi-node Edge Runtime for Language-model Inference Networks
+ * Multi-node Edge Runtime for Large language-model Inference Network
  * Vanilla JavaScript // Interactions, Canvas Network Simulation & Observables
  */
 
 (function () {
   'use strict';
 
-  // Check user motion and pointer preferences
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+  // Check pointer capabilities (use any-pointer so hybrid/touchscreen laptops still animate)
+  const isFinePointer = window.matchMedia('(any-pointer: fine)').matches;
 
   /* ── 1. Intersection Observer: Scroll Reveals ─────────────────────────── */
   const revealElements = document.querySelectorAll('.reveal-item, .sep');
@@ -36,7 +35,7 @@
   }
 
   // Staggered reveal for Hero items on initial load
-  window.addEventListener('DOMContentLoaded', () => {
+  function revealHeroItems() {
     const initialElements = [
       { selector: '.hero-meta-top', delay: 100 },
       { selector: '.falcon-visual-wrap', delay: 250 },
@@ -52,13 +51,19 @@
         setTimeout(() => el.classList.add('visible'), delay);
       }
     });
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', revealHeroItems);
+  } else {
+    revealHeroItems();
+  }
 
   /* ── 2. Fluid Custom Cursor (Desktop Pointer Only) ─────────────────────── */
   const cursorDot = document.getElementById('cursorDot');
   const cursorRing = document.getElementById('cursorRing');
 
-  if (isFinePointer && cursorDot && cursorRing && !prefersReducedMotion) {
+  if (isFinePointer && cursorDot && cursorRing) {
     let mouseX = -100, mouseY = -100;
     let ringX = -100, ringY = -100;
     let dotX = -100, dotY = -100;
@@ -112,7 +117,7 @@
   const falconSvg = document.getElementById('falconSvg');
   const heroSection = document.getElementById('hero');
 
-  if (falconSvg && heroSection && !prefersReducedMotion && isFinePointer) {
+  if (falconSvg && heroSection && isFinePointer) {
     let targetTiltX = 0, targetTiltY = 0;
     let currentTiltX = 0, currentTiltY = 0;
 
@@ -144,7 +149,7 @@
     requestAnimationFrame(updateFalconTilt);
   }
 
-  /* ── 4. Decentralized Edge Network Canvas Simulation ───────────────────── */
+  /* ── 4. Distributed Edge Network Canvas Simulation ─────────────────────── */
   const canvas = document.getElementById('networkCanvas');
   const canvasWrap = document.getElementById('canvasContainer');
 
@@ -191,11 +196,11 @@
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       initNodes();
 
-      if (isCanvasVisible && !animFrameId && !prefersReducedMotion) {
+      if (isCanvasVisible && !animFrameId) {
         animFrameId = requestAnimationFrame(updateAndDraw);
       }
     }
@@ -284,9 +289,7 @@
             ctx.stroke();
 
             // Opportunity to trigger an inference token pulse
-            if (!prefersReducedMotion) {
-              spawnTokenPacket(na, nb);
-            }
+            spawnTokenPacket(na, nb);
           }
         }
 
@@ -317,50 +320,46 @@
       }
 
       // 2. Draw token packets (flowing computation with #745482 amethyst luminescence)
-      if (!prefersReducedMotion) {
-        for (let k = tokenPackets.length - 1; k >= 0; k--) {
-          const p = tokenPackets[k];
-          p.progress += p.speed;
+      for (let k = tokenPackets.length - 1; k >= 0; k--) {
+        const p = tokenPackets[k];
+        p.progress += p.speed;
 
-          if (p.progress >= 1) {
-            tokenPackets.splice(k, 1);
-            continue;
-          }
-
-          const curX = p.from.x + (p.to.x - p.from.x) * p.progress;
-          const curY = p.from.y + (p.to.y - p.from.y) * p.progress;
-          const packetAlpha = Math.sin(p.progress * Math.PI) * 0.85;
-
-          ctx.beginPath();
-          ctx.arc(curX, curY, 1.6, 0, Math.PI * 2);
-          
-          // Clean crisp token packets without blurry glow
-          if (p.id % 3 !== 0) {
-            ctx.fillStyle = `rgba(184, 146, 204, ${packetAlpha.toFixed(2)})`;
-          } else {
-            ctx.fillStyle = `rgba(234, 234, 234, ${packetAlpha.toFixed(2)})`;
-          }
-          ctx.fill();
+        if (p.progress >= 1) {
+          tokenPackets.splice(k, 1);
+          continue;
         }
+
+        const curX = p.from.x + (p.to.x - p.from.x) * p.progress;
+        const curY = p.from.y + (p.to.y - p.from.y) * p.progress;
+        const packetAlpha = Math.sin(p.progress * Math.PI) * 0.85;
+
+        ctx.beginPath();
+        ctx.arc(curX, curY, 1.6, 0, Math.PI * 2);
+        
+        // Clean crisp token packets without blurry glow
+        if (p.id % 3 !== 0) {
+          ctx.fillStyle = `rgba(184, 146, 204, ${packetAlpha.toFixed(2)})`;
+        } else {
+          ctx.fillStyle = `rgba(234, 234, 234, ${packetAlpha.toFixed(2)})`;
+        }
+        ctx.fill();
       }
 
       // 3. Update & Draw individual nodes
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
 
-        if (!prefersReducedMotion) {
-          node.x += node.vx;
-          node.y += node.vy;
+        node.x += node.vx;
+        node.y += node.vy;
 
-          // Soft boundary bounce
-          if (node.x < 10) { node.x = 10; node.vx *= -1; }
-          else if (node.x > width - 10) { node.x = width - 10; node.vx *= -1; }
+        // Soft boundary bounce
+        if (node.x < 10) { node.x = 10; node.vx *= -1; }
+        else if (node.x > width - 10) { node.x = width - 10; node.vx *= -1; }
 
-          if (node.y < 10) { node.y = 10; node.vy *= -1; }
-          else if (node.y > height - 10) { node.y = height - 10; node.vy *= -1; }
+        if (node.y < 10) { node.y = 10; node.vy *= -1; }
+        else if (node.y > height - 10) { node.y = height - 10; node.vy *= -1; }
 
-          node.pulse += node.pulseSpeed;
-        }
+        node.pulse += node.pulseSpeed;
 
         const alphaPulse = node.baseAlpha + Math.sin(node.pulse) * 0.12;
 
@@ -370,7 +369,7 @@
         ctx.fill();
       }
 
-      if (isCanvasVisible && !prefersReducedMotion && isSimulatorEnabled()) {
+      if (isCanvasVisible && isSimulatorEnabled()) {
         animFrameId = requestAnimationFrame(updateAndDraw);
       }
     }
@@ -382,7 +381,7 @@
           entries.forEach((entry) => {
             if (entry.isIntersecting && isSimulatorEnabled()) {
               isCanvasVisible = true;
-              if (!animFrameId && !prefersReducedMotion) {
+              if (!animFrameId) {
                 animFrameId = requestAnimationFrame(updateAndDraw);
               }
             } else {
